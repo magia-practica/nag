@@ -16,7 +16,7 @@
 <style>
 /* VOICE short, plain, a little cheeky: the friend who won't let you forget
    IDEA a notification that refuses to leave until you deal with it
-   PICTURE a desktop: the Nag window, Return, then an alert that sticks while a banner slides away
+   PICTURE a desktop: three nags typed and sent in turn; each alert stays, so they stack up
    COLOUR warm paper ground, ink, Nag orange accent (from the icon); night #17120d
    TYPE Bricolage Grotesque for titles, Inter for text, JetBrains Mono for commands
    LAYOUT pitch and buttons left, the desktop demo right; phone stacks them */
@@ -49,44 +49,54 @@ a{color:var(--acc)}
 nav.scroll{display:flex;gap:20px;margin-top:30px;font-size:15px;white-space:nowrap;overflow-x:auto;padding-bottom:4px}
 nav.scroll a{flex:none;text-decoration:none;border-bottom:1px solid var(--line);color:var(--ink)}
 /* the desktop demo: 12s loop. type (0-30%), send (32%), alert arrives and stays; a banner comes and goes beside it */
-.stage{position:relative;aspect-ratio:5/4;border-radius:18px;overflow:hidden;margin:0;background:
+.stage{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;margin:0;background:
   radial-gradient(110% 80% at 10% 110%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 62%),
   radial-gradient(80% 70% at 100% 0%,color-mix(in srgb,#f6b23c 30%,transparent),transparent 60%),
   linear-gradient(165deg,color-mix(in srgb,var(--acc) 12%,var(--surf)),var(--surf) 80%)}
 .mb{position:absolute;top:0;left:0;right:0;height:28px;background:var(--bar);color:var(--bar-ink);font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:14px;padding:0 12px;backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
 .mb .bold{font-weight:700}
 .mb .right{margin-left:auto;font-variant-numeric:tabular-nums}
-.win{position:absolute;left:8%;top:30%;width:min(320px,74%);background:var(--win);border-radius:12px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55),0 0 0 1px var(--line);padding:14px 16px 14px;font-size:13px;animation:win 12s ease-in-out infinite}
+/* 34s loop: three nags, 10s apart. Each window types, sends and closes; its notification then stays,
+   so they pile up until the loop resets. Window parts share keyframes and are staggered with --d. */
+.win{position:absolute;left:6%;bottom:48px;width:min(330px,78%);background:var(--win);border-radius:12px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55),0 0 0 1px var(--line);padding:14px 16px 14px;font-size:13px;opacity:0;--d:0s;animation:win 34s ease-in-out var(--d) infinite both}
+.win.n2{--d:10s}.win.n3{--d:20s}
 .win .dots{display:flex;gap:6px;margin-bottom:12px}
 .win .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
 .win .row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;margin-bottom:7px}
 .win .row > span{color:var(--soft);text-align:right;font-size:12px}
 .win .field{border:1px solid var(--line);border-radius:6px;padding:4px 8px;height:26px;overflow:hidden;white-space:nowrap;background:var(--paper)}
-.win .typed{display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;width:0;animation:type 12s steps(22,end) infinite}
-.win .typed.sub{animation-name:type2;animation-timing-function:steps(14,end)}
-.win .field.focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent);border-color:var(--acc)}
+.win .typed{display:inline-block;white-space:nowrap;vertical-align:bottom;clip-path:inset(0 100% 0 0);animation:typeT 34s steps(24,end) var(--d) infinite both}
+.win .typed.sub{animation-name:typeS;animation-timing-function:steps(26,end)}
+.win .field.t{animation:focT 34s step-end var(--d) infinite both}
+.win .field.s{animation:focS 34s step-end var(--d) infinite both}
+.win.n3 .field.t{animation-name:focAll}.win.n3 .field.s{animation:none}
 .win .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .win .btns b{font-weight:600;font-size:12px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper)}
-.win .btns b.send{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);animation:press 12s ease-in-out infinite}
-.note{position:absolute;right:12px;width:min(290px,80%);background:var(--win);border-radius:14px;padding:11px 13px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5),0 0 0 1px var(--line);font-size:13px;display:flex;gap:10px;align-items:flex-start;opacity:0}
+.win .btns b.send{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);animation:press 34s ease-in-out var(--d) infinite both}
+.stack{position:absolute;z-index:1;top:38px;right:12px;width:min(330px,88%);display:flex;flex-direction:column;gap:8px}
+.note{position:relative;background:var(--win);border-radius:14px;padding:11px 13px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5),0 0 0 1px var(--line);font-size:13px;display:flex;gap:10px;align-items:flex-start;opacity:0}
 .note img{flex:none;width:30px;height:30px}
-.note b{display:block}
-.note .t{flex:1}
+.note b,.note span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note b{display:block;line-height:1.35}
+.note .t{flex:1;align-self:center;overflow:hidden}
 .note span{color:var(--soft);display:block;line-height:1.35}
-.note .acts{display:flex;flex-direction:column;gap:5px;flex:none}
-.note .acts i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--surf);border:1px solid var(--line);text-align:center}
-.note.stay{top:40px;animation:stay 12s ease-in-out infinite}
-.note.gone{top:118px;animation:gone 12s ease-in-out infinite;opacity:0}
-.note.gone .muted{color:var(--soft)}
+.note.n1{animation:note1 34s ease-in-out infinite}
+.note.n2{animation:note2 34s ease-in-out infinite}
+.note.n3{animation:note3 34s ease-in-out infinite}
 .caption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:14px;color:var(--soft)}
-@keyframes type{0%,3%{width:0}22%,100%{width:13.6em}}
-@keyframes type2{0%,23%{width:0}30%,100%{width:6.2em}}
-@keyframes press{0%,31%{transform:none;filter:none}32%{transform:scale(.94);filter:brightness(.9)}34%,100%{transform:none}}
-@keyframes win{0%,33%{opacity:1;transform:none}37%,93%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
-@keyframes stay{0%,36%{opacity:0;transform:translateX(30px)}40%,94%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(30px)}}
-@keyframes gone{0%,48%{opacity:0;transform:translateX(30px)}52%,64%{opacity:.85;transform:none}70%,100%{opacity:0;transform:translateX(30px)}}
-@media (prefers-reduced-motion:reduce){.win,.win .typed,.win .btns b.send,.note.gone{animation:none}.win{opacity:0}.win .typed{width:auto}.note.stay{animation:none;opacity:1}}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.mb .menus{display:none}}
+@keyframes win{0%{opacity:0;transform:scale(.97)}1.5%,18%{opacity:1;transform:none}19.4%,100%{opacity:0;transform:scale(.97)}}
+@keyframes typeT{0%,2%{clip-path:inset(0 100% 0 0)}9.7%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes typeS{0%,10.6%{clip-path:inset(0 100% 0 0)}15.3%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes focT{0%{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}10.4%,100%{border-color:var(--line);box-shadow:none}}
+@keyframes focS{0%{border-color:var(--line);box-shadow:none}10.4%{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}19.4%,100%{border-color:var(--line);box-shadow:none}}
+@keyframes focAll{0%{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}19.4%,100%{border-color:var(--line);box-shadow:none}}
+@keyframes press{0%,16.4%{transform:none;filter:none}16.8%{transform:scale(.94);filter:brightness(.9)}17.5%,100%{transform:none;filter:none}}
+@keyframes note1{0%,19.4%{opacity:0;transform:translateX(30px)}21.2%,95.6%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(30px)}}
+@keyframes note2{0%,48.8%{opacity:0;transform:translateX(30px)}50.6%,95.6%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(30px)}}
+@keyframes note3{0%,78.2%{opacity:0;transform:translateX(30px)}80%,95.6%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateX(30px)}}
+@media (prefers-reduced-motion:reduce){.win,.win .typed,.win .field,.win .btns b.send,.note{animation:none}.win{opacity:0}.note{opacity:1}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.mb .menus{display:none}.stage{aspect-ratio:5/4}}
+@media(max-width:560px){.stage{aspect-ratio:3/4}}
 /* sections */
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 36px}
 .card{border-top:3px solid var(--acc);padding-top:12px}
@@ -136,28 +146,48 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <a href="#how">How it works</a><a href="#install">Install</a><a href="#setup">Make it stick</a><a href="#launchers">Launchers</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a>
       </nav>
     </div>
-    <figure class="stage" aria-label="Animation: a reminder is typed into the small Nag window and sent. The window closes and a notification appears in the corner and stays there, while an ordinary banner notification slides in below it and disappears on its own.">
+    <figure class="stage" aria-label="Animation: three reminders are typed into the small Nag window and sent, one after another: Call the plumber, before noon (555)-867-5309; Remind Stephanie she’s awesome, I love you babe; and Move laundry to the dryer. Each notification stays on screen, so they stack up in the corner.">
       <div class="mb" aria-hidden="true">
         <span>●</span><span class="bold">Finder</span>
         <span class="menus">File</span><span class="menus">Edit</span><span class="menus">View</span>
         <span class="right">Tue 9:41</span>
       </div>
-      <div class="win" aria-hidden="true">
+      <div class="win n1" aria-hidden="true">
         <div class="dots"><i></i><i></i><i></i></div>
-        <div class="row"><span>Title</span><div class="field focus"><span class="typed">Call the plumber back</span></div></div>
-        <div class="row"><span>Subtitle</span><div class="field"><span class="typed sub">before noon</span></div></div>
+        <div class="row"><span>Title</span><div class="field t"><span class="typed">Call the plumber</span></div></div>
+        <div class="row"><span>Subtitle</span><div class="field s"><span class="typed sub">before noon (555)-867-5309</span></div></div>
         <div class="row"><span>Message</span><div class="field"></div></div>
         <div class="btns"><b>Cancel</b><b class="send">Send</b></div>
       </div>
-      <div class="note stay" aria-hidden="true">
+      <div class="win n2" aria-hidden="true">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="row"><span>Title</span><div class="field t"><span class="typed">Remind Stephanie she’s awesome</span></div></div>
+        <div class="row"><span>Subtitle</span><div class="field s"><span class="typed sub">I love you babe</span></div></div>
+        <div class="row"><span>Message</span><div class="field"></div></div>
+        <div class="btns"><b>Cancel</b><b class="send">Send</b></div>
+      </div>
+      <div class="win n3" aria-hidden="true">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="row"><span>Title</span><div class="field t"><span class="typed">Move laundry to the dryer</span></div></div>
+        <div class="row"><span>Subtitle</span><div class="field s"></div></div>
+        <div class="row"><span>Message</span><div class="field"></div></div>
+        <div class="btns"><b>Cancel</b><b class="send">Send</b></div>
+      </div>
+      <div class="stack">
+      <div class="note n1" aria-hidden="true">
         <img src="icon.png" alt="">
-        <div class="t"><b>Call the plumber back</b><span>before noon</span></div>
-        <div class="acts"><i>Close</i></div>
+        <div class="t"><b>Call the plumber</b><span>before noon (555)-867-5309</span></div>
       </div>
-      <div class="note gone" aria-hidden="true">
-        <div class="t"><b class="muted">Some other app</b><span>A banner. Gone in five seconds.</span></div>
+      <div class="note n2" aria-hidden="true">
+        <img src="icon.png" alt="">
+        <div class="t"><b>Remind Stephanie she’s awesome</b><span>I love you babe</span></div>
       </div>
-      <figcaption class="caption">Banners leave. Nags stay.</figcaption>
+      <div class="note n3" aria-hidden="true">
+        <img src="icon.png" alt="">
+        <div class="t"><b>Move laundry to the dryer</b></div>
+      </div>
+      </div>
+      <figcaption class="caption">Banners leave. Nags stay until you close them.</figcaption>
     </figure>
   </div>
 </header>
